@@ -18925,6 +18925,12 @@ var ChordTrack = function ChordTrack(numVoices, chordsOff, midiOptions, meter) {
   this.meter = meter;
   this.tempoChangeFactor = 1;
 
+  // Keep accompaniment tuning on this ChordTrack instance. The flattener's
+  // voiceTuningForFlatten is module-private and cannot be read from this module.
+  // Like the legacy accompaniment path, tune-local cents take precedence over
+  // the host's global tuning fallback.
+  this.voiceTuningForFlatten = midiOptions.eskinVoiceTuningCents || gVoiceTuning;
+
   // MAE 17 Jun 2024 - To allow for bass and chord instrument octave shifts
   this.bassInstrument = midiOptions.bassprog && ((midiOptions.bassprog.length === 1) || (midiOptions.bassprog.length === 2)) ? midiOptions.bassprog[0] : 0;
   this.chordInstrument = midiOptions.chordprog && ((midiOptions.chordprog.length === 1) || (midiOptions.chordprog.length === 2)) ? midiOptions.chordprog[0] : 0;
@@ -19417,8 +19423,8 @@ ChordTrack.prototype.writeNote = function (note, beatLength, volume, beat, noteL
 
   //console.log("note: "+note+" beatLength: "+beatLength+" beat: "+beat+" noteLength: "+noteLength);
 
-  // MAE 22 Jun 2024 - If the melody voice has tuning adjustment, apply it to the note 
-  if (voiceTuningForFlatten && (voiceTuningForFlatten.length > 0)){
+  // MAE 22 Jun 2024 - If the melody voice has tuning adjustment, apply it to the note
+  if (this.voiceTuningForFlatten && (this.voiceTuningForFlatten.length > 0)){
     if (note !== undefined) this.chordTrack.push({
       cmd: 'note',
       pitch: note,
@@ -19427,7 +19433,7 @@ ChordTrack.prototype.writeNote = function (note, beatLength, volume, beat, noteL
       duration: durationRounded(noteLength, this.tempoChangeFactor),
       gap: 0,
       instrument: instrument,
-      cents: voiceTuningForFlatten[0]
+      cents: this.voiceTuningForFlatten[0]
     });
   }
   else{ // Do no harm, original code!
