@@ -617,7 +617,7 @@
       document.querySelector(".website-settings-tab-panel.active");
   }
 
-  function getSteps() {
+  function classicSteps() {
     return [
       {
         title: "Welcome to the Website Builder Guided Tour",
@@ -629,7 +629,7 @@
         }
       },
       {
-        title: "1. Example Project Loaded",
+        title: "Example Project Loaded",
         selector: "#loaded-tunes-panel",
         width: 520,
         placement: "panelTop",
@@ -637,7 +637,7 @@
         body: '<p>The embedded example project contains <strong>20 traditional Irish session tunes</strong>, including Cooley’s, The Kesh, The Banshee, Morrison’s, and The Wind That Shakes the Barley.</p><p>It uses the <strong>Traditional Irish Music</strong> theme and displays all of the tunes on one page using <strong>Multiple</strong> tune display.</p>'
       },
       {
-        title: "2. Open the Website Settings",
+        title: "Open the Website Settings",
         selector: "#settings-button",
         body: '<p>The example project already contains all of the settings needed to build the website.</p><p>Click <strong>Next</strong> to open the real <strong>Website Settings</strong> dialog and review the most important choices.</p>',
         afterNext: async function () {
@@ -646,13 +646,13 @@
         }
       },
       {
-        title: "3. Title, Subtitle, and Footer",
+        title: "Title, Subtitle, and Footer",
         target: settingsTextPanel,
         width: 500,
         body: '<p>The example project includes a website title, subtitle, and footer. These appear in the generated website and give the tunebook a finished appearance.</p><p>It also enables a title page when the website is printed.</p>'
       },
       {
-        title: "4. Style & Options",
+        title: "Style & Options",
         target: settingsStyleTab,
         body: '<p>Click <strong>Next</strong> to open the <strong>Style & Options</strong> tab and review the main layout and navigation choices used by the example project.</p>',
         afterNext: async function () {
@@ -662,13 +662,13 @@
         }
       },
       {
-        title: "5. A Simple Interactive Tunebook",
+        title: "A Simple Interactive Tunebook",
         target: settingsStylePanel,
         width: 540,
         body: '<p>The example project uses <strong>Multiple</strong> tune display, tune numbers, a Table of Contents with a search bar, and a Display / Instrument selector.</p><p>It also adds <strong>Play in ABC Transcription Tools</strong> buttons so each tune can be opened directly in the player.</p>'
       },
       {
-        title: "6. Apply the Example Settings",
+        title: "Apply the Example Settings",
         target: function () { return getTopmost(".modal_flat_ok, .modal_default_ok, [class*='modal_'][class*='_ok']"); },
         body: '<p>No changes are needed. Click <strong>Next</strong> to apply the example settings and return to the main Website Builder window.</p>',
         afterNext: async function () {
@@ -677,7 +677,7 @@
         }
       },
       {
-        title: "7. Preview the Website",
+        title: "Preview the Website",
         selector: "#preview-button",
         width: 520,
         body: '<p><strong>Preview</strong> builds the example website and opens it in a new browser tab without saving a file.</p><p>Click <strong>Next</strong>, explore the preview, then click <strong>Close Preview</strong> to return to the Website Builder and continue the tour.</p>',
@@ -697,7 +697,7 @@
         body: '<p>You have returned to the Website Builder after reviewing the generated website.</p><p>Click <strong>Next</strong> when you are ready to build and save the website file.</p>'
       },
       {
-        title: "8. Build and Save the Website",
+        title: "Build and Save the Website",
         selector: "#save-button",
         width: 520,
         finalActionLabel: "Open Save Dialog",
@@ -707,6 +707,37 @@
         }
       }
     ];
+  }
+
+  function getSteps() {
+    var viewer = api.activeStyle && api.activeStyle() === "viewer";
+    var steps = classicSteps();
+    steps[0].selector = "#website-style";
+    steps[0].title = viewer ? "ABC Tunebook Viewer tour" : "Classic Website tour";
+    steps[0].body = '<p>Choose a style below the toolbar. Both styles share your tunes and title, and each keeps its own display settings.</p>' +
+      '<p>This tour uses the selected style. Click <strong>Next</strong> to load 20 traditional Irish tunes and replace the current settings with the example project.</p>';
+    if (!viewer) return steps;
+    steps[0].afterNext = async function () {
+      api.loadExampleProject(Object.assign({}, EXAMPLE_PROJECT, {
+        websiteStyle:"viewer", viewerSettings:{theme:"green",displayMode:"noten",
+          subtitle:EXAMPLE_PROJECT.settings.subtitle, welcome:"Welcome to our session tunebook! Select a tune to follow along."}
+      }));
+      await waitMs(300);
+    };
+    steps[1].title = "Your Viewer tunebook";
+    steps[1].body = '<p>The summary shows the color theme and initial display mode. The Viewer opens one tune at a time and keeps the loaded order.</p><p>Save Project keeps both styles and all the ABC, including any section headers.</p>';
+    steps[2].title = "Open Viewer Settings";
+    steps[2].body = '<p>Click <strong>Next</strong> to see the settings for this style.</p>';
+    steps[3].title = "Text & Content";
+    steps[3].body = '<p>Both styles share the title. Give the Viewer its own plain-text subtitle and optional welcome message.</p>';
+    steps[4].body = '<p>Click <strong>Next</strong> to open <strong>Style & Options</strong> and see the color theme and initial display mode.</p>';
+    steps[5].title = "The first visit";
+    steps[5].body = '<p>The example starts with the Green theme and standard notation. Visitors can change their display and playback settings.</p><p>Use <strong>Manage Settings</strong> to save or load just the Viewer settings and the shared title.</p>';
+    steps[7].title = "Preview the Viewer";
+    steps[7].body = '<p>Click <strong>Next</strong> to preview the welcome message. Enable playback, search for a tune, or drag the divider to resize the list.</p><p>Click <strong>Close Preview</strong> to return here.</p>';
+    steps[9].title = "Save a Viewer website";
+    steps[9].body = '<p>Choose a filename ending in <strong>-viewer.html</strong> to keep this site separate from the Classic version. Upload the HTML to your web server to publish it.</p>';
+    return steps;
   }
 
   function showStep(step, index, total) {
@@ -725,12 +756,13 @@
 
       card = document.createElement("div");
       card.className = "website-builder-tour-card";
-      var last = index === total - 1;
+      var stepNumber = index + 1;
+      var last = stepNumber === total;
       card.innerHTML =
-        "<h2>" + step.title + "</h2>" +
+        "<h2>" + stepNumber + ". " + step.title + "</h2>" +
         step.body +
         '<div class="website-builder-tour-footer">' +
-          '<div class="website-builder-tour-count">Step ' + (index + 1) + " of " + total + "</div>" +
+          '<div class="website-builder-tour-count">Step ' + stepNumber + " of " + total + "</div>" +
           '<div class="website-builder-tour-buttons">' +
             '<button type="button" data-action="exit">Close Tour</button>' +
             '<button type="button" data-action="' + (last ? "done" : "next") + '">' +
@@ -857,6 +889,7 @@
       }
     } finally {
       clearUI();
+      if (api.closeViewerTourDialog) api.closeViewerTourDialog();
       tourRunning = false;
     }
   }
