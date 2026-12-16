@@ -719,20 +719,20 @@
     if (!viewer) return steps;
     steps[0].afterNext = async function () {
       api.loadExampleProject(Object.assign({}, EXAMPLE_PROJECT, {
-        websiteStyle:"viewer", viewerSettings:{theme:"green",displayMode:"noten",
+        websiteStyle:"viewer", viewerSettings:{theme:"green",titleFont:"georgia",displayMode:"noten",
           subtitle:EXAMPLE_PROJECT.settings.subtitle, welcome:"Welcome to our session tunebook! Select a tune to follow along."}
       }));
       await waitMs(300);
     };
     steps[1].title = "Your Viewer tunebook";
-    steps[1].body = '<p>The summary shows the color theme and initial display mode. The Viewer opens one tune at a time and keeps the loaded order.</p><p>Save Project keeps both styles and all the ABC, including any section headers.</p>';
+    steps[1].body = '<p>The summary shows the color theme, title font, and initial display mode. The Viewer opens one tune at a time and keeps the loaded order.</p><p>Save Project keeps both styles and all the ABC, including any section headers.</p>';
     steps[2].title = "Open Viewer Settings";
     steps[2].body = '<p>Click <strong>Next</strong> to see the settings for this style.</p>';
     steps[3].title = "Text & Content";
     steps[3].body = '<p>Both styles share the title. Give the Viewer its own plain-text subtitle and optional welcome message.</p>';
-    steps[4].body = '<p>Click <strong>Next</strong> to open <strong>Style & Options</strong> and see the color theme and initial display mode.</p>';
-    steps[5].title = "The first visit";
-    steps[5].body = '<p>The example starts with the Green theme and standard notation. Visitors can change their display and playback settings.</p><p>Use <strong>Manage Settings</strong> to save or load just the Viewer settings and the shared title.</p>';
+    steps[4].body = '<p>Click <strong>Next</strong> to open <strong>Style & Options</strong> and see the theme, font, and initial display mode.</p>';
+    steps[5].title = "Theme, font, and display";
+    steps[5].body = '<p>This example uses the Green theme and standard notation. <strong>Title and subtitle font</strong> sets both lines to Georgia. You’ll see them in Preview.</p><p>Use <strong>Manage Settings</strong> to save or load just the Viewer settings and the shared title.</p>';
     steps[7].title = "Preview the Viewer";
     steps[7].body = '<p>Click <strong>Next</strong> to preview the welcome message. Enable playback, search for a tune, or drag the divider to resize the list.</p><p>Click <strong>Close Preview</strong> to return here.</p>';
     steps[9].title = "Save a Viewer website";
